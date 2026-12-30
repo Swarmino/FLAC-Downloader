@@ -196,6 +196,9 @@ internal sealed class MainWindow : Window
     private Grid HeaderRow() => TrackGrid("TITLE", "ARTIST", "ALBUM", "STATUS", Brushes.LightGray);
     private Grid Row(Track track)
     {
+        // Avalonia clears a recycled list container's content before reusing it.
+        // Its data template is invoked with null during that transition.
+        if (track == null) return new Grid();
         string value = statuses.GetValueOrDefault(IndexStore.Key(track), "Ready");
         IBrush color = value == "Downloaded" ? Brush.Parse("#8DE4B5") : value == "Failed" ? Brushes.OrangeRed : Brushes.LightGray;
         return TrackGrid(track.Title, track.Artist, track.Album, value, color);
@@ -283,7 +286,9 @@ internal sealed class MainWindow : Window
         var selected = queue.SelectedItems?.OfType<Track>().ToArray() ?? Array.Empty<Track>();
         queue.ItemsSource = playlist.Tracks.Where(t => (filter == "All statuses" || statuses.GetValueOrDefault(IndexStore.Key(t), "Ready") == filter)
             && (search.Length == 0 || $"{t.Title} {t.Artist} {t.Album}".Contains(search, StringComparison.OrdinalIgnoreCase))).ToList();
-        foreach (var track in selected) if (queue.Items.Contains(track)) queue.SelectedItems.Add(track);
+        foreach (var track in selected)
+            if (queue.Items.Contains(track) && !queue.SelectedItems.Contains(track))
+                queue.SelectedItems.Add(track);
         int done = playlist.Tracks.Count(t => statuses.GetValueOrDefault(IndexStore.Key(t)) == "Downloaded");
         int failed = playlist.Tracks.Count(t => statuses.GetValueOrDefault(IndexStore.Key(t)) == "Failed");
         summary.Text = $"{playlist.Name}   ·   {playlist.Tracks.Count} tracks   ·   {done} saved   ·   {failed} missing";
@@ -301,10 +306,18 @@ internal sealed class MainWindow : Window
         RefreshLibrary();
         SaveSettings();
         failureReasons.Clear();
+        // Read Avalonia control values on the UI thread before doing filesystem
+        // work in Task.Run. The worker must never access a UI control.
+        string outputBase = destination.Text.Trim();
+        var imported = playlist;
+        string account = username.Text.Trim();
+        string secret = password.Text;
+        bool strictMatching = strict.IsChecked == true;
+        var tuning = new DownloadTuning((int)jobs.SelectedItem, (string)quality.SelectedItem);
         bool completed = false;
         await Run(async ct =>
         {
-            folder = await Task.Run(() => CollectionFolders.Organize(destination.Text.Trim(), playlist, ct), ct);
+            folder = await Task.Run(() => CollectionFolders.Organize(outputBase, imported, ct), ct);
             using var engine = new SmartDownloader();
             engine.Log += message => Dispatcher.UIThread.Post(() => AddLog(message));
             engine.Progress += e => Dispatcher.UIThread.Post(() =>
@@ -327,8 +340,8 @@ internal sealed class MainWindow : Window
                     rowsDirty = true;
                 }
             });
-            int code = await engine.RunAsync(EnginePath, playlist, folder, username.Text.Trim(), password.Text, strict.IsChecked == true, retry, ct,
-                keys, new DownloadTuning((int)jobs.SelectedItem, (string)quality.SelectedItem), Path.Combine(AppState.StateDirectory, "covers"), Path.Combine(AppState.StateDirectory, "catalog"));
+            int code = await engine.RunAsync(EnginePath, imported, folder, account, secret, strictMatching, retry, ct,
+                keys, tuning, Path.Combine(AppState.StateDirectory, "covers"), Path.Combine(AppState.StateDirectory, "catalog"));
             RefreshLibrary();
             if (code != 0 && code != 1)
             {

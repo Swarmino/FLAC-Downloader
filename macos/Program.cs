@@ -20,7 +20,16 @@ internal static class Program
         Directory.CreateDirectory(AppState.StateDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         EnvironmentGuard.EnsureWritableState(AppState.StateDirectory);
         EngineRunCleanup.RemoveAbandonedRunsIfIdle(DownloadEngine.DefaultStateRoot, null);
-        return AppBuilder.Configure<MacApp>().UsePlatformDetect().LogToTrace().StartWithClassicDesktopLifetime(args);
+        try
+        {
+            return AppBuilder.Configure<MacApp>().UsePlatformDetect().LogToTrace().StartWithClassicDesktopLifetime(args);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Record(ex);
+            Console.Error.WriteLine("FLAC-Downloader stopped unexpectedly. See crash.log in the application state directory.");
+            return 1;
+        }
     }
 }
 

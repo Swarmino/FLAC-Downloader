@@ -6,7 +6,7 @@ internal static class SmokeTest
     {
         string root = Path.Combine("/private/tmp", "flac-mac-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
-        Environment.SetEnvironmentVariable("FLAC_DOWNLOADER_STATE", Path.Combine(root, "state"));
+        Environment.SetEnvironmentVariable("FLAC_DOWNLOADER_STATE", Path.Combine(root, "unused", "..", "state"));
         try
         {
             var playlist = PastedTracklist.Parse("Synthetic Artist - Synthetic Title\nAnother Artist - Another Title");
@@ -36,6 +36,7 @@ internal static class SmokeTest
                 test.Run();
                 Console.WriteLine("PASS: " + test.Name);
             }
+            QueueRegression.Run(root, cache, playlist);
             Console.WriteLine("PASS: macOS import, local library and mocked process integration.");
             return 0;
         }

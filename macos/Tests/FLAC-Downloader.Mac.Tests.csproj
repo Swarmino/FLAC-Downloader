@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../FLAC-Downloader.Mac.csproj"/>
+    <PackageReference Include="Avalonia.Headless" Version="11.3.24" />
     <Compile Include="../../tests/ImportTests.cs;../../tests/PublicAlbumTests.cs;../../tests/SearchNameTests.cs;../../tests/RecordingIdentityTests.cs;../../tests/TransferTelemetryTests.cs;../../tests/RetryListTests.cs;../../tests/AlbumAvailabilityTests.cs;../../tests/MissingTrackExportTests.cs"/>
   </ItemGroup>
 </Project>

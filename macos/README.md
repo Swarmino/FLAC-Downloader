@@ -28,3 +28,5 @@ dotnet run --project macos/Tests/FLAC-Downloader.Mac.Tests.csproj
 ```
 
 These tests use synthetic local data and never connect to Soulseek.
+
+If the app encounters an unexpected managed exception, it writes a privacy-safe `crash.log` inside the application state directory with the exception type and managed method names.

@@ -19,8 +19,8 @@ internal sealed class Preferences
 internal static class AppState
 {
     public static string Root => AppContext.BaseDirectory;
-    public static string StateDirectory { get; } = Environment.GetEnvironmentVariable("FLAC_DOWNLOADER_STATE") ??
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", "FLAC-Downloader");
+    public static string StateDirectory { get; } = Path.GetFullPath(Environment.GetEnvironmentVariable("FLAC_DOWNLOADER_STATE") ??
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", "FLAC-Downloader"));
 
     public static Preferences Load()
     {
