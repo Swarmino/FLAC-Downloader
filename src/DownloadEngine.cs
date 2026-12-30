@@ -283,6 +283,14 @@ namespace PlaylistFlac
                         var results=AlbumResults;if(results!=null)results(line);
                         continue;
                     }
+                    // An initial login failure is different from a lost peer connection.
+                    // Stop the CLI before its automatic reconnect loop repeatedly signs in.
+                    if(line.IndexOf("[soulseek]",StringComparison.OrdinalIgnoreCase)>=0 &&
+                        line.IndexOf("Initial Soulseek login failed",StringComparison.OrdinalIgnoreCase)>=0)
+                    {
+                        EmitLog(line);
+                        throw new IOException("Soulseek could not sign in. Check your username and password, and disconnect other clients using the same account. If you recently attempted several logins, allow time for the server cooldown before trying again.");
+                    }
                     // The CLI also uses exit 1 for ordinary unavailable tracks.
                     // A fatal storage/startup error must not become another alias pass.
                     if(line.IndexOf("[critical] [cli]",StringComparison.OrdinalIgnoreCase)>=0 &&

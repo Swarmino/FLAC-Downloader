@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>FLAC-Downloader</AssemblyName>
     <RootNamespace>PlaylistFlac</RootNamespace>
-    <Version>1.19.4.1</Version>
+    <Version>1.19.4.2</Version>
     <DefineConstants>$(DefineConstants);MACOS_PORT</DefineConstants>
     <ImplicitUsings>enable</ImplicitUsings>
     <NoWarn>$(NoWarn);SYSLIB0014;SYSLIB0021;CA1416</NoWarn>

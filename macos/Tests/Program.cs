@@ -27,6 +27,7 @@ internal static class SmokeTest
             if (LibraryStatus.Read(folder, restored).Completed != 1) throw new Exception("Saved index roundtrip failed.");
             if (!File.ReadAllText(LibraryLayout.PathFor(folder, "_index.csv")).Contains("./Synthetic Title.flac")) throw new Exception("Relative index paths failed.");
             CheckEngine(root, cache);
+            CheckLoginFailure(root, cache);
             foreach (var test in new (string Name, Action Run)[] {
                 ("Import", ImportTests.Run), ("Public album", PublicAlbumTests.Run), ("Search names", SearchNameTests.Run),
                 ("Recording identity", RecordingIdentityTests.Run), ("Transfer telemetry", TransferTelemetryTests.Run),
@@ -68,5 +69,36 @@ internal static class SmokeTest
             CancellationToken.None).GetAwaiter().GetResult();
         if (result != 0 || count != 2) throw new Exception("Mock engine process or progress failed: " + result);
         if (Directory.EnumerateFiles(state, "session.conf", SearchOption.AllDirectories).Any()) throw new Exception("Temporary credentials were retained.");
+    }
+
+    private static void CheckLoginFailure(string root, string cache)
+    {
+        string executable = Path.Combine(root, "login failure engine");
+        string state = Path.Combine(root, "login failure state");
+        string output = Path.Combine(root, "login failure output");
+        File.WriteAllText(executable, """
+            #!/bin/bash
+            echo '[error] [soulseek] Initial Soulseek login failed. Reconnection will be attempted automatically in the background.' >&2
+            exec sleep 30
+            """);
+        File.SetUnixFileMode(executable, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        using var engine = new DownloadEngine(state, 0);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        bool reported = false;
+        try
+        {
+            engine.RunWithIndexAsync(executable, cache, output, "synthetic-user", "synthetic-password", true,
+                Path.Combine(root, "login-index.csv"), Path.Combine(root, "login-playlist.m3u8"), timeout.Token).GetAwaiter().GetResult();
+        }
+        catch (IOException ex)
+        {
+            reported = ex.Message.Contains("Soulseek could not sign in", StringComparison.Ordinal);
+        }
+        if (!reported || clock.Elapsed >= TimeSpan.FromSeconds(8))
+            throw new Exception("Initial login failures must stop the reconnect loop and report the sign-in problem.");
+        if (Directory.EnumerateFiles(state, "session.conf", SearchOption.AllDirectories).Any())
+            throw new Exception("Temporary credentials were retained after login failure.");
+        Console.WriteLine("PASS: initial login failure stops automatic reconnect and removes credentials.");
     }
 }
