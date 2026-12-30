@@ -18,7 +18,7 @@ namespace PlaylistFlac
         }
         internal static Playlist Read(string directory,string path,string source,string name)
         {
-            bool supported=Regex.IsMatch(source ?? "",@"^pasted:[0-9a-f]{64}$") || Regex.IsMatch(source ?? "",@"^https://open\.spotify\.com/album/[A-Za-z0-9]{22}$");
+            bool supported=Regex.IsMatch(source ?? "",@"^pasted:[0-9a-f]{64}$") || Regex.IsMatch(source ?? "",@"^https://open\.spotify\.com/(album|playlist)/[A-Za-z0-9]{22}$");
             if(!supported || !String.Equals(Path.GetFullPath(path),Path.Combine(Path.GetFullPath(directory),FileName(source)),StringComparison.OrdinalIgnoreCase))
                 return CsvPlaylist.Read(path);
             var list=CsvPlaylist.Read(path);list.Source=source;list.Name=String.IsNullOrWhiteSpace(name)?"Imported songs":name;return list;

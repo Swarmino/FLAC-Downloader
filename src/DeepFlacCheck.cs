@@ -11,7 +11,7 @@ namespace PlaylistFlac
         {
             ct.ThrowIfCancellationRequested();
             decoder=Path.GetFullPath(decoder);path=Path.GetFullPath(path);
-            if(!File.Exists(decoder) || (File.GetAttributes(decoder)&FileAttributes.ReparsePoint)!=0)throw new IOException("Choose a real flac.exe from the official FLAC tools.");
+            if(!File.Exists(decoder) || (File.GetAttributes(decoder)&FileAttributes.ReparsePoint)!=0)throw new IOException("Choose an executable from the official FLAC tools.");
             if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("Linked audio files cannot be checked.");
             using(var process=new Process {StartInfo=new ProcessStartInfo(decoder,"--test --silent --warnings-as-errors -- \""+path+"\"") {UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true}})
             {

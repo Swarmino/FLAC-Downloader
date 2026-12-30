@@ -208,7 +208,7 @@ namespace PlaylistFlac
                         {
                             string path=Path.GetFullPath(update.DownloadPath);
                             path=LibraryLayout.Adopt(folder,path);
-                            if(path.StartsWith(folder.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+                            if(path.StartsWith(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase) && File.Exists(path))
                             {
                                 Remember(job.Original,path,1,0);
                                 if(++sinceFinalize>=20) {
@@ -256,7 +256,7 @@ namespace PlaylistFlac
         private void Merge(List<SearchJob> jobs)
         {
             var results=IndexStore.Read(LibraryLayout.PathFor(folder,".active-search-index.csv"));
-            string root=folder.TrimEnd('\\')+"\\";
+            string root=folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar;
             // A full engine tuple can still collide after stripping artist
             // credits or choosing an alternate title. Its row cannot identify
             // which original recording succeeded, even when progress is ignored.

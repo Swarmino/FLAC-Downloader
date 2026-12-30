@@ -60,7 +60,11 @@ namespace PlaylistFlac
         private readonly TransferTelemetry telemetry=new TransferTelemetry();
         private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
 
+#if MACOS_PORT
+        internal static string DefaultStateRoot { get { return Path.Combine(AppState.StateDirectory, "engine-runs"); } }
+#else
         internal static string DefaultStateRoot { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PlaylistFlac", "engine-runs"); } }
+#endif
 
         public DownloadEngine() : this(DefaultStateRoot) { }
         internal DownloadEngine(string root) : this(root, DownloadTuning.SearchWindowMilliseconds) { }
@@ -123,6 +127,9 @@ namespace PlaylistFlac
                 CreatePrivateDirectory(runDir);
                 // The enclosing quotes preserve leading/trailing spaces and embedded '='.
                 File.WriteAllText(configPath, "username = \"" + username + "\"\r\npassword = \"" + password + "\"\r\n", new UTF8Encoding(false));
+#if MACOS_PORT
+                File.SetUnixFileMode(configPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+#endif
                 var start = new ProcessStartInfo
                 {
                     FileName = enginePath,
@@ -143,8 +150,10 @@ namespace PlaylistFlac
                     if (!process.Start()) throw new IOException("The download engine could not start.");
                     active = process;
                     // If the app is killed, Windows ends the engine with it instead of leaving it running.
+#if !MACOS_PORT
                     if (!ChildProcessJob.Shared.TryAssign(process))
                         EmitLog("Windows could not enable automatic engine shutdown after an app crash. Use Stop before closing the app.");
+#endif
                 }
                 process.StandardInput.Close();
                 EmitLog("Searching Soulseek for FLAC files. Tracks with no matching FLAC will be reported as unavailable.");
@@ -184,12 +193,17 @@ namespace PlaylistFlac
 
         internal static void CreatePrivateDirectory(string path)
         {
+#if MACOS_PORT
+            Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+#else
             var identity = WindowsIdentity.GetCurrent();
             var security = new DirectorySecurity();
             security.SetAccessRuleProtection(true, false);
             security.SetOwner(identity.User);
             security.AddAccessRule(new FileSystemAccessRule(identity.User, FileSystemRights.FullControl, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
             Directory.CreateDirectory(path, security);
+#endif
         }
 
         internal static void ValidateCredential(string value, string label)

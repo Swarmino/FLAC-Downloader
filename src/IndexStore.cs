@@ -52,7 +52,7 @@ namespace PlaylistFlac
             foreach(var saved in index.Values)if(saved.State==1 || saved.State==3)saved.Path=LibraryLayout.Adopt(folder,saved.Path);
             SaveIndex(folder,index);
             if(committed!=null)committed("index");
-            string root = Path.GetFullPath(folder).TrimEnd('\\') + "\\";
+            string root = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var m3u = new StringBuilder("#EXTM3U\r\n");
             var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var track in playlist.Tracks)
@@ -66,7 +66,7 @@ namespace PlaylistFlac
         }
         internal static void SaveIndex(string folder, Dictionary<string,SavedTrack> index) {WriteIndex(LibraryLayout.PathFor(folder,"_index.csv"),folder,index);}
         internal static void WriteIndex(string path,string folder, Dictionary<string,SavedTrack> index) {
-            string root=Path.GetFullPath(folder).TrimEnd('\\')+"\\";
+            string root=Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar;
             var text = new StringBuilder("filepath,artist,album,title,length,tracktype,state,failurereason\r\n");
             foreach (var row in index.Values)
             {

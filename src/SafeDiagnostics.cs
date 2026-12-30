@@ -11,7 +11,11 @@ namespace PlaylistFlac
         {
             var text=new StringBuilder("FLAC-Downloader diagnostics\r\nMade using AI (OpenAI Codex)\r\n");
             text.AppendLine("App version: "+typeof(SafeDiagnostics).Assembly.GetName().Version);
+#if MACOS_PORT
+            text.AppendLine("macOS version: "+Environment.OSVersion.Version);
+#else
             text.AppendLine("Windows version: "+Environment.OSVersion.Version);
+#endif
             text.AppendLine("64-bit process: "+Environment.Is64BitProcess);
             text.AppendLine("CLR version: "+Environment.Version);
             text.AppendLine("Engine file present: "+enginePresent);

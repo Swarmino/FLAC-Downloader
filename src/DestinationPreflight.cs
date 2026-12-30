@@ -26,8 +26,10 @@ namespace PlaylistFlac
             string full = Path.GetFullPath(folder);
             if (full.StartsWith(@"\\?\", StringComparison.Ordinal) || full.StartsWith(@"\\.\", StringComparison.Ordinal))
                 throw new IOException("Choose a normal music folder rather than a Windows device path.");
+#if !MACOS_PORT
             if (Path.Combine(full, "Song.flac").Length >= 260)
                 throw new IOException("The destination path is too long. Choose a shorter music folder before downloading.");
+#endif
             for (string current=full; current!=null; current=Path.GetDirectoryName(current))
             {
                 if (File.Exists(current)) throw new IOException("The destination contains a file where a folder is required.");
@@ -35,8 +37,10 @@ namespace PlaylistFlac
                     throw new IOException("Choose a destination without linked folders. This protects music and recovery files.");
             }
             var warnings = new List<string>();
+#if !MACOS_PORT
             if (Path.Combine(full,new string('x',150)+".flac").Length >= 260)
                 warnings.Add("Long song names may exceed Windows path limits here. A shorter destination folder is recommended.");
+#endif
             string[] parts=full.Split(new[]{'\\','/'},StringSplitOptions.RemoveEmptyEntries);
             foreach(string part in parts)
                 if(part.Equals("OneDrive",StringComparison.OrdinalIgnoreCase) || part.StartsWith("OneDrive - ",StringComparison.OrdinalIgnoreCase) || part.Equals("Dropbox",StringComparison.OrdinalIgnoreCase))

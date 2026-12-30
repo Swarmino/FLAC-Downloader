@@ -39,7 +39,11 @@ namespace PlaylistFlac
                 string path=Resolve(folder,playlist,track);
                 if(!String.Equals(path,expectedPath,StringComparison.OrdinalIgnoreCase))throw new IOException("The saved file changed. Select the song again before removing it.");
                 var index=IndexStore.Read(LibraryLayout.PathFor(folder,"_index.csv"));
+#if MACOS_PORT
+                if(recycle==null)throw new PlatformNotSupportedException("Use Finder to move a saved file to Trash.");
+#else
                 if(recycle==null)recycle=p=>FileSystem.DeleteFile(p,UIOption.AllDialogs,RecycleOption.SendToRecycleBin,UICancelOption.ThrowException);
+#endif
                 recycle(path);
                 if(File.Exists(path))throw new IOException("The file was not removed. Its saved record was kept.");
                 foreach(var saved in index.Values.Where(s=>String.Equals(s.Path,path,StringComparison.OrdinalIgnoreCase)))

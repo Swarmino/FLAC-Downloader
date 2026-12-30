@@ -81,7 +81,7 @@ namespace PlaylistFlac {
      ct.ThrowIfCancellationRequested();LibraryLayout.Check(to);
      if(!Same(from,to)){LibraryLayout.ReleaseLegacyLock(held);Directory.Move(from,to);}
      string storage=LibraryLayout.Storage(to);IndexStore.AtomicWrite(Path.Combine(storage,"music-root.txt"),to);
-     foreach(var row in index.Values)if(!String.IsNullOrEmpty(row.Path) && row.Path.StartsWith(from.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase))row.Path=to+row.Path.Substring(from.Length);
+     foreach(var row in index.Values)if(!String.IsNullOrEmpty(row.Path) && row.Path.StartsWith(from.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))row.Path=to+row.Path.Substring(from.Length);
      IndexStore.Save(to,index,playlist);
      // Historical engine paths can still point into the old staging directory.
      string active=LibraryLayout.PathFor(to,".active-search-index.csv");
@@ -104,7 +104,8 @@ namespace PlaylistFlac {
   }
   private static void RewritePaths(string path,string from,string to,bool json) {
    string old=json?from.Replace("\\","\\\\"):from,modern=json?to.Replace("\\","\\\\"):to;
-   string text=File.ReadAllText(path);IndexStore.AtomicWrite(path,Regex.Replace(text,Regex.Escape(old+ (json?"\\\\":"\\")),m=>modern+(json?"\\\\":"\\"),RegexOptions.IgnoreCase));
+   string separator=Path.DirectorySeparatorChar.ToString();if(json)separator=separator.Replace("\\","\\\\");
+   string text=File.ReadAllText(path);IndexStore.AtomicWrite(path,Regex.Replace(text,Regex.Escape(old+separator),m=>modern+separator,RegexOptions.IgnoreCase));
   }
  }
 }

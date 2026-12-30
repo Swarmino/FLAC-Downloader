@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>FLAC-Downloader.Mac.Tests</AssemblyName>
+    <StartupObject>PlaylistFlac.SmokeTest</StartupObject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../FLAC-Downloader.Mac.csproj"/>
+    <Compile Include="../../tests/ImportTests.cs;../../tests/PublicAlbumTests.cs;../../tests/SearchNameTests.cs;../../tests/RecordingIdentityTests.cs;../../tests/TransferTelemetryTests.cs;../../tests/RetryListTests.cs;../../tests/AlbumAvailabilityTests.cs;../../tests/MissingTrackExportTests.cs"/>
+  </ItemGroup>
+</Project>

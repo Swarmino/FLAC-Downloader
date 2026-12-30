@@ -1,7 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+#if MACOS_PORT
+using SkiaSharp;
+#else
 using System.Drawing;
 using System.Drawing.Imaging;
+#endif
 using System.IO;
 using System.Security;
 using System.Security.Cryptography;
@@ -317,6 +321,13 @@ namespace PlaylistFlac
                 throw new InvalidDataException("Cover image dimensions are invalid or too large.");
             try
             {
+#if MACOS_PORT
+                using (var bitmap = SKBitmap.Decode(image))
+                {
+                    if (bitmap == null || bitmap.Width != width || bitmap.Height != height) throw new InvalidDataException("Invalid cover image.");
+                    return new PictureInfo { Mime = mime, Width = width, Height = height, Depth = bitmap.BytesPerPixel * 8, Colors = 0 };
+                }
+#else
                 using (var memory = new MemoryStream(image, false))
                 using (var decoded = Image.FromStream(memory, false, true))
                 {
@@ -329,6 +340,7 @@ namespace PlaylistFlac
                         Depth = Image.GetPixelFormatSize(decoded.PixelFormat),
                         Colors = (decoded.PixelFormat & PixelFormat.Indexed) != 0 ? decoded.Palette.Entries.Length : 0 };
                 }
+#endif
             }
             catch (ArgumentException e) { throw new InvalidDataException("The cover image could not be decoded.", e); }
             catch (OutOfMemoryException e) { throw new InvalidDataException("The cover image could not be decoded.", e); }

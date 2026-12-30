@@ -8,6 +8,10 @@ A portable Windows desktop app for finding FLAC audio on Soulseek from a Spotify
 
 ![FLAC-Downloader interface](docs/images/app.png)
 
+## macOS port
+
+A native Apple Silicon and Intel macOS port is available in this fork. See the [macOS build and usage guide](macos/README.md) for the current features, limitations, and offline tests.
+
 ## Download and use
 
 Download the [Windows x64 portable ZIP](https://github.com/Eternal-Wisdom/FLAC-Downloader/releases/latest) from the [Releases page](https://github.com/Eternal-Wisdom/FLAC-Downloader/releases), extract the entire folder, and open **FLAC-Downloader.exe**. Windows 10/11 x64 and .NET Framework 4.8 are required. The executable is currently unsigned.
@@ -81,7 +85,7 @@ Build downloads the pinned Sockseek 3.0.5 Windows engine and checks the ZIP and 
 
 Settings, cached imports and retry lists stay in `state/` beside the app. Remembered Soulseek passwords are protected for the current Windows account using DPAPI. Spotify Web API tokens remain in memory; public album import does not use anonymous page tokens or preview audio. Soulseek credentials are temporarily written to a restricted engine configuration and removed after use; startup cleans abandoned configs under the session lease. Windows crash containment is best effort. Search queries are sent to Soulseek; public album import contacts Spotify and artwork lookup may contact Spotify, MusicBrainz, and the Cover Art Archive. Use **Library tools > Preview safe diagnostics** for a shareable version/policy/count report. Do not upload your state, music, debug logs, or real tracklists in bug reports.
 
-The app is Windows-only. Spotify API access is subject to your developer app's current permissions. Albums import as individual tracks. Reported speed is approximate byte-progress telemetry. Quick FLAC checks inspect headers; optional full checks decode audio using an externally supplied official FLAC tool. Neither proves lossless provenance. No automatic updater or always-running background service is included.
+The original desktop build is Windows-only. This fork also provides an experimental macOS build. Spotify API access is subject to your developer app's current permissions. Albums import as individual tracks. Reported speed is approximate byte-progress telemetry. Quick FLAC checks inspect headers; optional full checks decode audio using an externally supplied official FLAC tool. Neither proves lossless provenance. No automatic updater or always-running background service is included.
 
 ## License and credits
 
